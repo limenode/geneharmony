@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# geneharmony-py needs a Python interpreter to build, so plain `cargo build` skips it.
+default-members = ["crates/geneharmony-core", "crates/geneharmony-cli"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/limenode/geneharmony"
+publish = false
+
+[workspace.dependencies]
+geneharmony-core = { path = "crates/geneharmony-core" }

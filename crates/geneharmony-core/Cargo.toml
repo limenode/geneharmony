@@ -1,0 +1,10 @@
+[package]
+name = "geneharmony-core"
+description = "Gene normalization and annotation logic for geneharmony"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
