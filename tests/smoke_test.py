@@ -3,6 +3,7 @@
 Run with `python tests/smoke_test.py`. Makes no network requests.
 """
 
+import gzip
 import tempfile
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pandas as pd
 import pyarrow as pa
 
 from geneharmony import AGRDataset, Annotator, TaxonField, resolve_taxon, taxon_mapper
+from geneharmony.ingest import load_tsv_gz
 from geneharmony.normalizer import (
     as_queries,
     build_gene_index,
@@ -30,6 +32,17 @@ RECORDS = pd.DataFrame(
     },
     dtype=str,
 )
+
+GENE_TSV = """\
+##########
+# Data type: Gene
+
+# Species: Homo sapiens, Drosophila melanogaster
+##########
+GeneId\tGeneSymbol\tGeneSynonyms\tGeneSystematicName\tGeneSecondaryIds\tGeneCrossReferences
+HGNC:19696\tGRPEL1\tmt-GrpE#1|HMGE\t\t\tNCBI_Gene:80273
+FB:FBgn0036414\tnan\tNan\tCG5842\t\t
+"""
 
 
 def main() -> None:
@@ -62,6 +75,17 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         cache = Path(tmp)
+
+        tsv = cache / "gene.tsv.gz"
+        tsv.write_bytes(gzip.compress(GENE_TSV.encode()))
+        genes = load_tsv_gz(tsv, dtype=str)
+        assert genes["GeneSynonyms"].tolist() == ["mt-GrpE#1|HMGE", "Nan"], genes
+        assert genes["GeneCrossReferences"].iloc[0] == "NCBI_Gene:80273", "'#' cut the row short"
+        assert genes["GeneCrossReferences"].isna().tolist() == [False, True], "empty means missing"
+        found = build_gene_index(genes).lookup(["nan", "mt-GrpE#1"])
+        assert found["GeneId"].tolist() == ["FB:FBgn0036414", "HGNC:19696"], found
+        assert found["match_kind"].tolist() == ["OFFICIAL_SYMBOL", "SYNONYM"], found
+
         path = cache / "gene_index.parquet"
         save_gene_index(index, path, {"geneharmony_version": "test"})
         assert read_metadata(path) == {"geneharmony_version": "test"}
