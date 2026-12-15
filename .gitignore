@@ -25,5 +25,9 @@ scratch/
 
 # wheel files
 *.whl
+
 # local Claude Code instructions
 CLAUDE.md
+
+# Rust build output
+/target/
