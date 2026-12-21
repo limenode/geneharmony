@@ -19,6 +19,7 @@ test.txt
 agr_http
 src_old/
 scratch/
+fixtures
 
 # environment variables
 .env

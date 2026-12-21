@@ -1,0 +1,33 @@
+# Sources and datasets geneharmony knows how to find.
+#
+# Only facts that stay true across releases belong here. URLs, sizes, dates and
+# release numbers are looked up from the provider when needed.
+
+[sources.agr]
+name = "Alliance of Genome Resources"
+homepage = "https://www.alliancegenome.org"
+resolver = "agr"
+listing_url = "https://www.alliancegenome.org/api/downloads"
+
+# One file per species. `taxa` maps each taxon to its `dataSubType` in the listing.
+[sources.agr.datasets.gene]
+format = "tsv"
+compression = "gzip"
+select = { dataType = "GENE", fileType = "TSV" }
+
+[sources.agr.datasets.gene.taxa]
+"NCBITaxon:9606" = "HUMAN"
+"NCBITaxon:10090" = "MGI"
+"NCBITaxon:10116" = "RGD"
+"NCBITaxon:7955" = "ZFIN"
+"NCBITaxon:7227" = "FB"
+"NCBITaxon:6239" = "WB"
+"NCBITaxon:559292" = "SGD"
+"NCBITaxon:8355" = "XBXL"
+"NCBITaxon:8364" = "XBXT"
+
+# One file for all species, so there is no `taxa` table.
+[sources.agr.datasets.orthology]
+format = "tsv"
+compression = "gzip"
+select = { dataType = "ORTHOLOGY-ALLIANCE", fileType = "TSV", dataSubType = "COMBINED" }

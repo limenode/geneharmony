@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
-# geneharmony-py needs a Python interpreter to build, so plain `cargo build` skips it.
+exclude = ["scratch"]
 default-members = ["crates/geneharmony-core", "crates/geneharmony-cli"]
 
 [workspace.package]

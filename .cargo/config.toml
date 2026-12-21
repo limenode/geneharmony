@@ -1,0 +1,4 @@
+# Build geneharmony-py against the pixi env's Python; the system python3 may be older than 3.11.
+# An existing PYO3_PYTHON environment variable takes precedence.
+[env]
+PYO3_PYTHON = { value = ".pixi/envs/default/bin/python", relative = true }
